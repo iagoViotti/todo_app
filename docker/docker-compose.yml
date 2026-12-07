@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: personal_todo_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-personal_todo_mvp}
+      MYSQL_USER: ${MYSQL_USER:-todo_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-todo_password}
+      TZ: America/Sao_Paulo
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/main/database/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - todo_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: personal_todo_app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DISPLAY: ${DISPLAY:-:0}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-personal_todo_mvp}
+      DB_USER: ${MYSQL_USER:-todo_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-todo_password}
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/${HOST_UID:-1000}/bus
+      ELECTRON_DISABLE_SANDBOX: "1"
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /run/user/${HOST_UID:-1000}/bus:/run/user/${HOST_UID:-1000}/bus
+      - ${HOME}/.config/autostart:/host-autostart:rw
+    shm_size: "512mb"
+    stdin_open: true
+    tty: true
+    networks:
+      - todo_network
+
+volumes:
+  mysql_data:
+    driver: local
+  app_node_modules:
+    driver: local
+
+networks:
+  todo_network:
+    driver: bridge
