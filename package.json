@@ -21,6 +21,7 @@
     "build:linux": "electron-vite build && electron-builder --linux",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:db": "RUN_DB_TESTS=1 vitest run tests/integration",
     "docker:db": "docker compose up -d mysql",
     "docker:up": "xhost +local:docker && HOST_UID=$(id -u) docker compose up --build",
     "docker:up:bg": "xhost +local:docker && HOST_UID=$(id -u) docker compose up -d --build",
