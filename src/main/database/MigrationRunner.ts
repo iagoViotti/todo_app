@@ -82,7 +82,8 @@ export class MigrationRunner {
       database: config.database,
       user: config.user,
       password: config.password,
-      multipleStatements: true
+      multipleStatements: true,
+      allowPublicKeyRetrieval: true
     })
 
     try {

@@ -60,7 +60,8 @@ export class MySQLConnectionManager {
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
-        dateStrings: ['DATE']
+        dateStrings: ['DATE'],
+        allowPublicKeyRetrieval: true
       }
       this.pool = mysql.createPool(poolOptions)
     }
