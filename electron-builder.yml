@@ -15,7 +15,7 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   - '!{docker-compose.yml,Dockerfile,.dockerignore,.env}'
 extraResources:
-  - from: src/main/database/migrations
+  - from: src/main/database/migrations/sqlite
     to: migrations
     filter:
       - '*.sql'
@@ -28,11 +28,12 @@ linux:
     - deb
   maintainer: Iago Viotti <personal-todo@localhost>
   synopsis: Gerenciador pessoal de tarefas, rotinas e calendário
-  description: App desktop de produtividade pessoal com React, Electron e MySQL 8.0.
+  description: App desktop de produtividade pessoal com React, Electron e SQLite local.
   category: Utility
   desktop:
     entry:
       Name: Personal To-Do
       Comment: Gerenciador pessoal de tarefas e rotinas
       StartupWMClass: personal-todo-app
-npmRebuild: false
+npmRebuild: true
+buildDependenciesFromSource: true

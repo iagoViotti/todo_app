@@ -122,7 +122,7 @@ export function Sidebar({
         <div className={styles.dbRow}>
           <span className={styles.dbIndicator}>
             <span className={`${styles.dot} ${dbDotClass}`} />
-            MySQL 8.0
+            SQLite Local
           </span>
           <span>{systemStatus.dbState}</span>
         </div>

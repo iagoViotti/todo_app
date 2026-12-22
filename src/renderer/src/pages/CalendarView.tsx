@@ -176,7 +176,7 @@ export function CalendarView({
               />
             )
           ) : (
-            <div className={styles.loadingBox}>Aguardando conexão com o MySQL...</div>
+            <div className={styles.loadingBox}>Aguardando conexão com o SQLite local...</div>
           )}
         </div>
 
