@@ -1,4 +1,5 @@
-import 'dotenv/config'
+import { existsSync } from 'fs'
+import dotenv from 'dotenv'
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { SystemNavigationTarget, SystemStatusDTO } from '@shared/dtos'
@@ -85,6 +86,19 @@ function createWindow(hidden = false): void {
 // Garante instancia unica no Ubuntu (evita dois agendadores rodando ao mesmo tempo)
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
+function loadEnvironmentConfig(): void {
+  const candidates = [
+    join(app.getPath('userData'), '.env'),
+    join(process.cwd(), '.env')
+  ]
+
+  for (const envPath of candidates) {
+    if (existsSync(envPath)) {
+      dotenv.config({ path: envPath })
+    }
+  }
+}
+
 if (!gotSingleInstanceLock) {
   app.quit()
 } else {
@@ -93,6 +107,8 @@ if (!gotSingleInstanceLock) {
   })
 
   app.whenReady().then(async () => {
+    loadEnvironmentConfig()
+    
     container = new AppContainer({
       onNotificationClick: () => showAndFocusWindow('today'),
       onStatusChange: (status) => {
