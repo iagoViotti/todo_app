@@ -1,105 +1,102 @@
 import { type ReactElement, useEffect, useState } from 'react'
-import type { CategoryDTO, SystemStatusDTO } from '@shared/dtos'
+import { type AppView, Sidebar } from '@renderer/components/layout/Sidebar'
+import { StatusBanner } from '@renderer/components/layout/StatusBanner'
+import { useCategories } from '@renderer/hooks/useCategories'
+import { useSystemStatus } from '@renderer/hooks/useSystemStatus'
+import { useTheme } from '@renderer/hooks/useTheme'
+import { CategoriesView } from '@renderer/pages/CategoriesView'
+import styles from './App.module.css'
 
 function App(): ReactElement {
-  const [status, setStatus] = useState<SystemStatusDTO | null>(null)
-  const [categories, setCategories] = useState<CategoryDTO[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  const loadCategories = async (): Promise<void> => {
-    const res = await window.todoApi.categories.list()
-    if (res.ok) {
-      setCategories(res.data)
-      setError(null)
-    } else {
-      setError(`${res.error.code}: ${res.error.message}`)
-    }
-  }
+  const [activeView, setActiveView] = useState<AppView>('today')
+  const { theme, toggleTheme } = useTheme()
+  const { status, isReconnecting, isUpdatingAutostart, toggleAutostart, reconnectDb } =
+    useSystemStatus()
+  const {
+    categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+    clearError: clearCategoriesError,
+    createCategory,
+    updateCategory,
+    deleteCategory
+  } = useCategories(status.dbState)
 
   useEffect(() => {
-    void window.todoApi.system.getStatus().then((res) => {
-      if (res.ok) {
-        setStatus(res.data)
-        if (res.data.dbState === 'online') {
-          void loadCategories()
-        }
+    const unsubscribe = window.todoApi.system.onNavigate((target) => {
+      if (target === 'calendar') {
+        setActiveView('calendar')
+      } else {
+        setActiveView('today')
       }
     })
-
-    const unsubscribe = window.todoApi.system.onStatusChange((nextStatus) => {
-      setStatus(nextStatus)
-      if (nextStatus.dbState === 'online') {
-        void loadCategories()
-      }
-    })
-
     return unsubscribe
   }, [])
 
-  const handleToggleAutostart = async (): Promise<void> => {
-    if (!status) return
-    const res = await window.todoApi.system.toggleAutostart(!status.autostartEnabled)
-    if (!res.ok) {
-      setError(`${res.error.code}: ${res.error.message}`)
-    }
-  }
-
-  const handleReconnect = async (): Promise<void> => {
-    const res = await window.todoApi.system.reconnectDb()
-    if (res.ok) {
-      setStatus(res.data)
-      if (res.data.dbState === 'online') {
-        void loadCategories()
-      }
-    }
+  const handleOpenNewTask = (): void => {
+    // Na Fase 5B este botão abrirá o TaskFormModal em qualquer visão
+    setActiveView('today')
   }
 
   return (
-    <main style={{ padding: '24px', fontFamily: 'sans-serif', lineHeight: 1.5 }}>
-      <h1>Personal To-Do — Smoke Test IPC</h1>
+    <div className={styles.shell}>
+      <Sidebar
+        activeView={activeView}
+        categoriesCount={categories.length}
+        theme={theme}
+        systemStatus={status}
+        isUpdatingAutostart={isUpdatingAutostart}
+        onSelectView={setActiveView}
+        onNewTask={handleOpenNewTask}
+        onToggleTheme={toggleTheme}
+        onToggleAutostart={() => void toggleAutostart()}
+      />
 
-      <section style={{ marginTop: '16px' }}>
-        <p>
-          <strong>MySQL:</strong> {status?.dbState ?? 'carregando...'}
-        </p>
-        {status?.dbError && <p style={{ color: '#ef4444' }}>{status.dbError}</p>}
-        <p>
-          <strong>Autostart Ubuntu:</strong>{' '}
-          {status ? (status.autostartEnabled ? 'Ativo' : 'Inativo') : '...'}
-        </p>
+      <div className={styles.mainColumn}>
+        <StatusBanner
+          status={status}
+          isReconnecting={isReconnecting}
+          onReconnect={() => void reconnectDb()}
+        />
 
-        <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-          <button type="button" onClick={() => void handleToggleAutostart()}>
-            Alternar Autostart
-          </button>
-          <button type="button" onClick={() => void handleReconnect()}>
-            Reconectar MySQL
-          </button>
-        </div>
-      </section>
+        <main className={styles.content}>
+          {activeView === 'categories' && (
+            <CategoriesView
+              categories={categories}
+              loading={categoriesLoading}
+              error={categoriesError}
+              disabled={status.dbState !== 'online'}
+              onClearError={clearCategoriesError}
+              onCreate={createCategory}
+              onUpdate={updateCategory}
+              onDelete={deleteCategory}
+            />
+          )}
 
-      <section style={{ marginTop: '24px' }}>
-        <h2>Categorias no MySQL ({categories.length})</h2>
-        {error && <p style={{ color: '#ef4444' }}>{error}</p>}
-        <ul>
-          {categories.map((cat) => (
-            <li key={cat.id}>
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  backgroundColor: cat.colorHex,
-                  marginRight: '8px'
-                }}
-              />
-              {cat.name} ({cat.icon})
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+          {activeView === 'today' && (
+            <section className={styles.placeholder}>
+              <span className={styles.placeholderTag}>Fase 5B</span>
+              <h1 className={styles.placeholderTitle}>Visão Hoje</h1>
+              <p className={styles.placeholderText}>
+                Aqui entrarão os blocos de Atrasadas, Janelas de Horário (com aviso de conflito),
+                Rotinas Diárias e Duração Livre, além do modal de criação e edição de tarefas.
+              </p>
+            </section>
+          )}
+
+          {activeView === 'calendar' && (
+            <section className={styles.placeholder}>
+              <span className={styles.placeholderTag}>Fase 5C</span>
+              <h1 className={styles.placeholderTitle}>Visão Calendário</h1>
+              <p className={styles.placeholderText}>
+                Aqui entrarão a grade mensal, a linha do tempo semanal e o painel lateral de
+                inspeção do dia com criação rápida na data clicada.
+              </p>
+            </section>
+          )}
+        </main>
+      </div>
+    </div>
   )
 }
 
