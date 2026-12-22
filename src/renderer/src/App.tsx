@@ -10,6 +10,7 @@ import { CategoriesView } from '@renderer/pages/CategoriesView'
 import { TodayView } from '@renderer/pages/TodayView'
 import { getTodayIsoDate } from '@renderer/utils/dateUtils'
 import styles from './App.module.css'
+import { CalendarView } from '@renderer/pages/CalendarView'
 
 function App(): ReactElement {
   const [activeView, setActiveView] = useState<AppView>('today')
@@ -107,14 +108,13 @@ function App(): ReactElement {
           )}
 
           {activeView === 'calendar' && (
-            <section className={styles.placeholder}>
-              <span className={styles.placeholderTag}>Fase 5C</span>
-              <h1 className={styles.placeholderTitle}>Visão Calendário</h1>
-              <p className={styles.placeholderText}>
-                Aqui entrarão a grade mensal, a linha do tempo semanal e o painel lateral de
-                inspeção do dia com criação rápida na data clicada.
-              </p>
-            </section>
+            <CalendarView
+              dbState={status.dbState}
+              categories={categories}
+              refreshTrigger={refreshTrigger}
+              onNewTask={openNewTaskModal}
+              onEditTask={openEditTaskModal}
+            />
           )}
         </main>
       </div>
