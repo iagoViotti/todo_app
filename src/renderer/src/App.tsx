@@ -1,34 +1,105 @@
-import Versions from './components/Versions'
-import electronLogo from './assets/electron.svg'
+import { type ReactElement, useEffect, useState } from 'react'
+import type { CategoryDTO, SystemStatusDTO } from '@shared/dtos'
 
-function App(): React.JSX.Element {
-  const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+function App(): ReactElement {
+  const [status, setStatus] = useState<SystemStatusDTO | null>(null)
+  const [categories, setCategories] = useState<CategoryDTO[]>([])
+  const [error, setError] = useState<string | null>(null)
+
+  const loadCategories = async (): Promise<void> => {
+    const res = await window.todoApi.categories.list()
+    if (res.ok) {
+      setCategories(res.data)
+      setError(null)
+    } else {
+      setError(`${res.error.code}: ${res.error.message}`)
+    }
+  }
+
+  useEffect(() => {
+    void window.todoApi.system.getStatus().then((res) => {
+      if (res.ok) {
+        setStatus(res.data)
+        if (res.data.dbState === 'online') {
+          void loadCategories()
+        }
+      }
+    })
+
+    const unsubscribe = window.todoApi.system.onStatusChange((nextStatus) => {
+      setStatus(nextStatus)
+      if (nextStatus.dbState === 'online') {
+        void loadCategories()
+      }
+    })
+
+    return unsubscribe
+  }, [])
+
+  const handleToggleAutostart = async (): Promise<void> => {
+    if (!status) return
+    const res = await window.todoApi.system.toggleAutostart(!status.autostartEnabled)
+    if (!res.ok) {
+      setError(`${res.error.code}: ${res.error.message}`)
+    }
+  }
+
+  const handleReconnect = async (): Promise<void> => {
+    const res = await window.todoApi.system.reconnectDb()
+    if (res.ok) {
+      setStatus(res.data)
+      if (res.data.dbState === 'online') {
+        void loadCategories()
+      }
+    }
+  }
 
   return (
-    <>
-      <img alt="logo" className="logo" src={electronLogo} />
-      <div className="creator">Powered by electron-vite</div>
-      <div className="text">
-        Build an Electron app with <span className="react">React</span>
-        &nbsp;and <span className="ts">TypeScript</span>
-      </div>
-      <p className="tip">
-        Please try pressing <code>F12</code> to open the devTool
-      </p>
-      <div className="actions">
-        <div className="action">
-          <a href="https://electron-vite.org/" target="_blank" rel="noreferrer">
-            Documentation
-          </a>
+    <main style={{ padding: '24px', fontFamily: 'sans-serif', lineHeight: 1.5 }}>
+      <h1>Personal To-Do — Smoke Test IPC</h1>
+
+      <section style={{ marginTop: '16px' }}>
+        <p>
+          <strong>MySQL:</strong> {status?.dbState ?? 'carregando...'}
+        </p>
+        {status?.dbError && <p style={{ color: '#ef4444' }}>{status.dbError}</p>}
+        <p>
+          <strong>Autostart Ubuntu:</strong>{' '}
+          {status ? (status.autostartEnabled ? 'Ativo' : 'Inativo') : '...'}
+        </p>
+
+        <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+          <button type="button" onClick={() => void handleToggleAutostart()}>
+            Alternar Autostart
+          </button>
+          <button type="button" onClick={() => void handleReconnect()}>
+            Reconectar MySQL
+          </button>
         </div>
-        <div className="action">
-          <a target="_blank" rel="noreferrer" onClick={ipcHandle}>
-            Send IPC
-          </a>
-        </div>
-      </div>
-      <Versions></Versions>
-    </>
+      </section>
+
+      <section style={{ marginTop: '24px' }}>
+        <h2>Categorias no MySQL ({categories.length})</h2>
+        {error && <p style={{ color: '#ef4444' }}>{error}</p>}
+        <ul>
+          {categories.map((cat) => (
+            <li key={cat.id}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '50%',
+                  backgroundColor: cat.colorHex,
+                  marginRight: '8px'
+                }}
+              />
+              {cat.name} ({cat.icon})
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
   )
 }
 

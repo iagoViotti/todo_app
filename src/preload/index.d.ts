@@ -1,8 +1,7 @@
-import { ElectronAPI } from '@electron-toolkit/preload'
+import { TodoApi } from '@shared/dtos'
 
 declare global {
   interface Window {
-    electron: ElectronAPI
-    api: unknown
+    todoApi: TodoApi
   }
 }
