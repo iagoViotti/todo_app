@@ -1,105 +1,133 @@
-import { type ReactElement, useEffect, useState } from 'react'
-import type { CategoryDTO, SystemStatusDTO } from '@shared/dtos'
+import { type ReactElement, useCallback, useEffect, useState } from 'react'
+import type { AgendaTaskItemDTO } from '@shared/dtos'
+import { type AppView, Sidebar } from '@renderer/components/layout/Sidebar'
+import { StatusBanner } from '@renderer/components/layout/StatusBanner'
+import { TaskFormModal } from '@renderer/components/tasks/TaskFormModal'
+import { useCategories } from '@renderer/hooks/useCategories'
+import { useSystemStatus } from '@renderer/hooks/useSystemStatus'
+import { useTheme } from '@renderer/hooks/useTheme'
+import { CategoriesView } from '@renderer/pages/CategoriesView'
+import { TodayView } from '@renderer/pages/TodayView'
+import { getTodayIsoDate } from '@renderer/utils/dateUtils'
+import styles from './App.module.css'
+import { CalendarView } from '@renderer/pages/CalendarView'
 
 function App(): ReactElement {
-  const [status, setStatus] = useState<SystemStatusDTO | null>(null)
-  const [categories, setCategories] = useState<CategoryDTO[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [activeView, setActiveView] = useState<AppView>('today')
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<AgendaTaskItemDTO | null>(null)
+  const [modalDefaultDate, setModalDefaultDate] = useState<string>(getTodayIsoDate)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
 
-  const loadCategories = async (): Promise<void> => {
-    const res = await window.todoApi.categories.list()
-    if (res.ok) {
-      setCategories(res.data)
-      setError(null)
-    } else {
-      setError(`${res.error.code}: ${res.error.message}`)
-    }
-  }
+  const { theme, toggleTheme } = useTheme()
+  const { status, isReconnecting, isUpdatingAutostart, toggleAutostart, reconnectDb } =
+    useSystemStatus()
+  const {
+    categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+    clearError: clearCategoriesError,
+    createCategory,
+    updateCategory,
+    deleteCategory
+  } = useCategories(status.dbState)
 
-  useEffect(() => {
-    void window.todoApi.system.getStatus().then((res) => {
-      if (res.ok) {
-        setStatus(res.data)
-        if (res.data.dbState === 'online') {
-          void loadCategories()
-        }
-      }
-    })
-
-    const unsubscribe = window.todoApi.system.onStatusChange((nextStatus) => {
-      setStatus(nextStatus)
-      if (nextStatus.dbState === 'online') {
-        void loadCategories()
-      }
-    })
-
-    return unsubscribe
+  const openNewTaskModal = useCallback((defaultDate?: string) => {
+    setEditingTask(null)
+    setModalDefaultDate(defaultDate ?? getTodayIsoDate())
+    setIsTaskModalOpen(true)
   }, [])
 
-  const handleToggleAutostart = async (): Promise<void> => {
-    if (!status) return
-    const res = await window.todoApi.system.toggleAutostart(!status.autostartEnabled)
-    if (!res.ok) {
-      setError(`${res.error.code}: ${res.error.message}`)
-    }
-  }
+  const openEditTaskModal = useCallback((item: AgendaTaskItemDTO) => {
+    setEditingTask(item)
+    setModalDefaultDate(item.referenceDate)
+    setIsTaskModalOpen(true)
+  }, [])
 
-  const handleReconnect = async (): Promise<void> => {
-    const res = await window.todoApi.system.reconnectDb()
-    if (res.ok) {
-      setStatus(res.data)
-      if (res.data.dbState === 'online') {
-        void loadCategories()
+  const handleTaskSaved = useCallback(() => {
+    setRefreshTrigger((prev) => prev + 1)
+  }, [])
+
+  useEffect(() => {
+    const unsubscribe = window.todoApi.system.onNavigate((target) => {
+      if (target === 'calendar') {
+        setActiveView('calendar')
+      } else if (target === 'new-task') {
+        setActiveView('today')
+        openNewTaskModal()
+      } else {
+        setActiveView('today')
       }
-    }
-  }
+    })
+    return unsubscribe
+  }, [openNewTaskModal])
 
   return (
-    <main style={{ padding: '24px', fontFamily: 'sans-serif', lineHeight: 1.5 }}>
-      <h1>Personal To-Do — Smoke Test IPC</h1>
+    <div className={styles.shell}>
+      <Sidebar
+        activeView={activeView}
+        categoriesCount={categories.length}
+        theme={theme}
+        systemStatus={status}
+        isUpdatingAutostart={isUpdatingAutostart}
+        onSelectView={setActiveView}
+        onNewTask={() => openNewTaskModal()}
+        onToggleTheme={toggleTheme}
+        onToggleAutostart={() => void toggleAutostart()}
+      />
 
-      <section style={{ marginTop: '16px' }}>
-        <p>
-          <strong>MySQL:</strong> {status?.dbState ?? 'carregando...'}
-        </p>
-        {status?.dbError && <p style={{ color: '#ef4444' }}>{status.dbError}</p>}
-        <p>
-          <strong>Autostart Ubuntu:</strong>{' '}
-          {status ? (status.autostartEnabled ? 'Ativo' : 'Inativo') : '...'}
-        </p>
+      <div className={styles.mainColumn}>
+        <StatusBanner
+          status={status}
+          isReconnecting={isReconnecting}
+          onReconnect={() => void reconnectDb()}
+        />
 
-        <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-          <button type="button" onClick={() => void handleToggleAutostart()}>
-            Alternar Autostart
-          </button>
-          <button type="button" onClick={() => void handleReconnect()}>
-            Reconectar MySQL
-          </button>
-        </div>
-      </section>
+        <main className={styles.content}>
+          {activeView === 'today' && (
+            <TodayView
+              dbState={status.dbState}
+              categories={categories}
+              refreshTrigger={refreshTrigger}
+              onNewTask={openNewTaskModal}
+              onEditTask={openEditTaskModal}
+            />
+          )}
 
-      <section style={{ marginTop: '24px' }}>
-        <h2>Categorias no MySQL ({categories.length})</h2>
-        {error && <p style={{ color: '#ef4444' }}>{error}</p>}
-        <ul>
-          {categories.map((cat) => (
-            <li key={cat.id}>
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  backgroundColor: cat.colorHex,
-                  marginRight: '8px'
-                }}
-              />
-              {cat.name} ({cat.icon})
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+          {activeView === 'categories' && (
+            <CategoriesView
+              categories={categories}
+              loading={categoriesLoading}
+              error={categoriesError}
+              disabled={status.dbState !== 'online'}
+              onClearError={clearCategoriesError}
+              onCreate={createCategory}
+              onUpdate={updateCategory}
+              onDelete={deleteCategory}
+            />
+          )}
+
+          {activeView === 'calendar' && (
+            <CalendarView
+              dbState={status.dbState}
+              categories={categories}
+              refreshTrigger={refreshTrigger}
+              onNewTask={openNewTaskModal}
+              onEditTask={openEditTaskModal}
+            />
+          )}
+        </main>
+      </div>
+
+      <TaskFormModal
+        isOpen={isTaskModalOpen}
+        categories={categories}
+        editingTask={editingTask}
+        defaultDate={modalDefaultDate}
+        onClose={() => setIsTaskModalOpen(false)}
+        onSaved={handleTaskSaved}
+      />
+    </div>
   )
 }
 

@@ -1,0 +1,63 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 13px;
+}
+
+.connecting {
+  background-color: var(--status-warning-bg);
+  border-bottom-color: var(--status-warning);
+}
+
+.offline {
+  background-color: var(--status-danger-bg);
+  border-bottom-color: var(--status-danger);
+}
+
+.messageGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.detail {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reconnectButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-contrast);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.reconnectButton:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
