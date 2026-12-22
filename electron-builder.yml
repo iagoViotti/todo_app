@@ -1,43 +1,38 @@
-appId: com.electron.app
-productName: personal-todo-app
+appId: com.personal.todo
+productName: Personal To-Do
 directories:
   buildResources: build
+  output: dist
 files:
   - '!**/.vscode/*'
   - '!src/*'
+  - '!tests/*'
+  - '!docker/*'
+  - '!docs/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!vitest.config.{js,ts,mjs,cjs}'
+  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{docker-compose.yml,Dockerfile,.dockerignore,.env}'
+extraResources:
+  - from: src/main/database/migrations
+    to: migrations
+    filter:
+      - '*.sql'
 asarUnpack:
   - resources/**
-win:
-  executableName: personal-todo-app
-nsis:
-  artifactName: ${name}-${version}-setup.${ext}
-  shortcutName: ${productName}
-  uninstallDisplayName: ${productName}
-  createDesktopShortcut: always
-mac:
-  entitlementsInherit: build/entitlements.mac.plist
-  extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
-    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
-    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-  notarize: false
-dmg:
-  artifactName: ${name}-${version}.${ext}
 linux:
+  executableName: personal-todo-app
   target:
     - AppImage
-    - snap
     - deb
-  maintainer: electronjs.org
+  maintainer: Iago Viotti <personal-todo@localhost>
+  synopsis: Gerenciador pessoal de tarefas, rotinas e calendário
+  description: App desktop de produtividade pessoal com React, Electron e MySQL 8.0.
   category: Utility
-appImage:
-  artifactName: ${name}-${version}.${ext}
+  desktop:
+    entry:
+      Name: Personal To-Do
+      Comment: Gerenciador pessoal de tarefas e rotinas
+      StartupWMClass: personal-todo-app
 npmRebuild: false
-publish:
-  provider: generic
-  url: https://example.com/auto-updates
