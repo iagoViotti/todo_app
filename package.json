@@ -21,6 +21,7 @@
     "build:linux": "npm run build && electron-builder --linux",
     "build:deb": "npm run build && electron-builder --linux deb",
     "build:appimage": "npm run build && electron-builder --linux AppImage",
+    "rebuild:electron": "electron-builder install-app-deps",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "RUN_DB_TESTS=1 vitest run tests/integration",
