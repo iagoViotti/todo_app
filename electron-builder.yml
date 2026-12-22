@@ -9,6 +9,7 @@ files:
   - '!tests/*'
   - '!docker/*'
   - '!docs/*'
+  - '!node_modules/better-sqlite3/prebuilds/**'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!vitest.config.{js,ts,mjs,cjs}'
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
