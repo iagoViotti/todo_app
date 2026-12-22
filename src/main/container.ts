@@ -21,16 +21,16 @@ import { UpdateTask } from '@core/use-cases/tasks/UpdateTask'
 import { GetCalendarRange } from '@core/use-cases/views/GetCalendarRange'
 import { GetTodayAgenda } from '@core/use-cases/views/GetTodayAgenda'
 import { DbConnectionState, SystemStatusDTO } from '@shared/dtos'
-import { MigrationRunner } from './database/MigrationRunner'
-import { MySQLConnectionManager } from './database/MySQLConnectionManager'
-import { MySQLCategoryRepository } from './database/repositories/MySQLCategoryRepository'
-import { MySQLOccurrenceRepository } from './database/repositories/MySQLOccurrenceRepository'
-import { MySQLTaskRepository } from './database/repositories/MySQLTaskRepository'
+import { SQLiteConnectionManager } from './database/SQLiteConnectionManager'
+import { SQLiteMigrationRunner } from './database/SQLiteMigrationRunner'
+import { SQLiteCategoryRepository } from './database/repositories/SQLiteCategoryRepository'
+import { SQLiteOccurrenceRepository } from './database/repositories/SQLiteOccurrenceRepository'
+import { SQLiteTaskRepository } from './database/repositories/SQLiteTaskRepository'
 import { ElectronNotifier } from './system/ElectronNotifier'
 import { UbuntuAutostartService } from './system/UbuntuAutostartService'
 
 export class DatabaseOfflineError extends Error {
-  constructor(message = 'Banco de dados MySQL indisponível no momento.') {
+  constructor(message = 'Banco de dados SQLite indisponível no momento.') {
     super(message)
     this.name = 'DatabaseOfflineError'
   }
@@ -58,11 +58,11 @@ const DEFAULT_CATEGORIES = [
   { name: 'Trabalho', colorHex: '#3B82F6', icon: 'briefcase' },
   { name: 'Vida Pessoal', colorHex: '#10B981', icon: 'user' },
   { name: 'Estudos', colorHex: '#8B5CF6', icon: 'book-open' },
-  { name: 'Hobbies', colorHex: '#F59E0B', icon: 'sparkles' }
+  { name: 'Lazer', colorHex: '#F59E0B', icon: 'sparkles' }
 ]
 
 export class AppContainer {
-  private readonly connectionManager: MySQLConnectionManager
+  private readonly connectionManager: SQLiteConnectionManager
   private readonly autostartService: IAutostartService
   private readonly notifier: INotifier
   private readonly migrationsDir: string
@@ -79,7 +79,10 @@ export class AppContainer {
     onNotificationClick?: (payload: NotificationPayload) => void
     onStatusChange?: (status: SystemStatusDTO) => void
   }) {
-    this.connectionManager = MySQLConnectionManager.fromEnv()
+    const dbPath =
+      process.env.SQLITE_DB_PATH ?? join(app.getPath('userData'), 'personal-todo.db')
+
+    this.connectionManager = new SQLiteConnectionManager(dbPath)
     this.notifier = new ElectronNotifier(options.onNotificationClick)
     this.autostartService = new UbuntuAutostartService({
       execPath: process.env.APPIMAGE ?? process.execPath,
@@ -87,7 +90,7 @@ export class AppContainer {
     })
     this.migrationsDir = app.isPackaged
       ? join(process.resourcesPath, 'migrations')
-      : resolve(process.cwd(), 'src/main/database/migrations')
+      : resolve(process.cwd(), 'src/main/database/migrations/sqlite')
     this.onStatusChange = options.onStatusChange
   }
 
@@ -124,18 +127,14 @@ export class AppContainer {
     this.onStatusChange?.(await this.getSystemStatus())
 
     try {
-      const pool = await this.connectionManager.connectWithRetry({
-        maxAttempts: 10,
-        initialDelayMs: 1500,
-        maxDelayMs: 6000
-      })
+      const db = this.connectionManager.connect()
 
-      const runner = new MigrationRunner(this.connectionManager, this.migrationsDir)
-      await runner.runPending()
+      const runner = new SQLiteMigrationRunner(this.connectionManager, this.migrationsDir)
+      runner.runPending()
 
-      const categoryRepo = new MySQLCategoryRepository(pool)
-      const taskRepo = new MySQLTaskRepository(pool)
-      const occurrenceRepo = new MySQLOccurrenceRepository(pool)
+      const categoryRepo = new SQLiteCategoryRepository(db)
+      const taskRepo = new SQLiteTaskRepository(db)
+      const occurrenceRepo = new SQLiteOccurrenceRepository(db)
 
       this.useCases = {
         createCategory: new CreateCategory(categoryRepo),
@@ -209,6 +208,6 @@ export class AppContainer {
 
   async shutdown(): Promise<void> {
     this.stopSchedulerLoop()
-    await this.connectionManager.close()
+    this.connectionManager.close()
   }
 }

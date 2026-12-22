@@ -32,7 +32,7 @@ export function StatusBanner({
           <AlertTriangle size={16} className={styles.icon} />
         )}
         <span className={styles.title}>
-          {isConnecting ? 'Conectando ao MySQL local...' : 'MySQL indisponível'}
+          {isConnecting ? 'Conectando ao SQLite local...' : 'SQLite indisponível'}
         </span>
         {status.dbError && !isConnecting && <span className={styles.detail}>{status.dbError}</span>}
       </div>

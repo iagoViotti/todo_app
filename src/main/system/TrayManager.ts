@@ -100,11 +100,11 @@ export class TrayManager {
 
     const menu = Menu.buildFromTemplate([
       {
-        label: 'Abrir Visão Hoje',
+        label: 'Ver Hoje',
         click: () => this.callbacks.onOpenToday()
       },
       {
-        label: 'Abrir Calendário',
+        label: 'Ver Calendário',
         click: () => this.callbacks.onOpenCalendar()
       },
       {
@@ -122,7 +122,7 @@ export class TrayManager {
       },
       { type: 'separator' },
       {
-        label: 'Sair completamente',
+        label: 'Fechar o App',
         click: () => this.callbacks.onQuit()
       }
     ])
