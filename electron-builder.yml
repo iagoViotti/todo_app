@@ -20,6 +20,14 @@ extraResources:
     to: migrations
     filter:
       - '*.sql'
+  - from: resources
+    to: icons
+    filter:
+      - '*.png'
+  - from: build
+    to: icons
+    filter:
+      - 'icon.png'
 asarUnpack:
   - resources/**
 linux:
