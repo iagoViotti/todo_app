@@ -1,7 +1,7 @@
 import { existsSync } from 'fs'
 import dotenv from 'dotenv'
 import { app, BrowserWindow, shell } from 'electron'
-import { join } from 'path'
+import { join, resolve } from 'path'
 import { SystemNavigationTarget, SystemStatusDTO } from '@shared/dtos'
 import { AppContainer } from './container'
 import { IPC_CHANNELS } from './ipc/channels'
@@ -39,6 +39,14 @@ function broadcastStatus(status: SystemStatusDTO): void {
   }
 }
 
+function resolveIconPath(fileName: 'icon.png' | 'tray-icon.png'): string {
+  if (app.isPackaged) {
+    return join(process.resourcesPath, 'icons', fileName)
+  }
+  const devDir = fileName === 'icon.png' ? 'build' : 'resources'
+  return resolve(__dirname, '../..', devDir, fileName)
+}
+
 function createWindow(hidden = false): void {
   mainWindow = new BrowserWindow({
     width: 1180,
@@ -48,6 +56,7 @@ function createWindow(hidden = false): void {
     show: false,
     autoHideMenuBar: true,
     title: 'Personal To-Do',
+    icon: resolveIconPath('icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -108,7 +117,7 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(async () => {
     loadEnvironmentConfig()
-    
+
     container = new AppContainer({
       onNotificationClick: () => showAndFocusWindow('today'),
       onStatusChange: (status) => {
@@ -130,7 +139,9 @@ if (!gotSingleInstanceLock) {
         isQuitting = true
         app.quit()
       }
-    })
+    },
+      resolveIconPath('tray-icon.png')
+    )
 
     registerIpcHandlers(container, (enabled) => {
       trayManager?.setAutostartState(enabled)
