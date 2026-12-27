@@ -2,28 +2,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-elevated);
-  color: var(--text-primary);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .compact {
-  padding: 2px 6px;
-  font-size: 11px;
+  padding: 4px 11px;
+  font-size: 12px;
   gap: 5px;
-}
-
-.swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-  flex-shrink: 0;
 }
 
 .label {

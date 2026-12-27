@@ -1,7 +1,8 @@
 .panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 180px);
@@ -49,7 +50,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   padding: 2px 7px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-canvas);
   color: var(--text-secondary);
@@ -64,8 +65,8 @@
   padding: 8px 12px;
   background-color: var(--accent-primary);
   color: var(--text-inverse);
-  border: 1px solid var(--border-contrast);
-  border-radius: var(--radius-xs);
+  border: none;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
 }

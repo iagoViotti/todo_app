@@ -3,19 +3,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--border-strong);
+  margin: 0 26px 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
   font-size: 13px;
 }
 
 .connecting {
   background-color: var(--status-warning-bg);
-  border-bottom-color: var(--status-warning);
+  border-color: var(--status-warning);
 }
 
 .offline {
   background-color: var(--status-danger-bg);
-  border-bottom-color: var(--status-danger);
+  border-color: var(--status-danger);
 }
 
 .messageGroup {
@@ -30,7 +32,7 @@
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -47,13 +49,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border: 1px solid var(--border-contrast);
-  border-radius: var(--radius-xs);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
   background-color: var(--bg-surface);
   color: var(--text-primary);
+  border: 1px solid var(--border-strong);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   flex-shrink: 0;
   transition: background-color var(--transition-fast);
 }

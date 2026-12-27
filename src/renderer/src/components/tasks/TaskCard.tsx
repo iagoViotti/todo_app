@@ -183,14 +183,15 @@ export function TaskCard({
 
             <button
               type="button"
-              className={styles.subtaskToggle}
+              className={`${styles.subtaskToggle} ${item.subtaskProgress.total > 0 ? styles.subtaskToggleHighlight : ''
+                }`}
               onClick={() => setExpanded((prev) => !prev)}
             >
-              <ListChecks size={12} />
+              <ListChecks size={13} />
               {item.subtaskProgress.total > 0
-                ? `${item.subtaskProgress.completed}/${item.subtaskProgress.total}`
+                ? `${item.subtaskProgress.completed}/${item.subtaskProgress.total} subtarefas`
                 : 'Subtarefas'}
-              {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+              {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
             </button>
           </div>
         </div>

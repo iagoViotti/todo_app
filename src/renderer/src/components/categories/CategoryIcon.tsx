@@ -52,17 +52,30 @@ export const CATEGORY_ICON_OPTIONS: Array<{ value: string; label: string }> = [
 ]
 
 export const CATEGORY_COLOR_PRESETS = [
-  '#3B82F6',
-  '#10B981',
-  '#8B5CF6',
-  '#F59E0B',
-  '#EF4444',
-  '#EC4899',
-  '#06B6D4',
-  '#84CC16',
-  '#F97316',
-  '#64748B'
+  '#C9BEFA', // Estudos (lavanda)
+  '#F9DF74', // Lazer (amarelo)
+  '#F9B8DF', // Saúde (rosa)
+  '#9FD4FA', // Trabalho (azul)
+  '#9BE3B6', // Vida Pessoal (menta)
+  '#F9B4A8', // Coral
+  '#B8E6E1', // Turquesa suave
+  '#FCD0A1', // Pêssego
+  '#D4E09B', // Pistache
+  '#D8D4CC'  // Pedra quente
 ]
+
+export function getContrastTextColor(hexColor: string): string {
+  const clean = hexColor.replace('#', '')
+  if (clean.length !== 6) return '#161917'
+
+  const r = parseInt(clean.slice(0, 2), 16)
+  const g = parseInt(clean.slice(2, 4), 16)
+  const b = parseInt(clean.slice(4, 6), 16)
+
+  // Luminância relativa simplificada (YIQ)
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000
+  return yiq >= 150 ? '#161917' : '#FFFFFF'
+}
 
 interface CategoryIconProps {
   name: string
@@ -74,3 +87,4 @@ export function CategoryIcon({ name, size = 14, color }: CategoryIconProps): Rea
   const Icon = ICON_MAP[name] ?? Folder
   return <Icon size={size} color={color} strokeWidth={2} />
 }
+

@@ -108,7 +108,6 @@ export function SubtaskChecklist({
             disabled={disabled || adding || !newTitle.trim()}
           >
             <Plus size={13} />
-            Adicionar
           </button>
         </form>
       )}
