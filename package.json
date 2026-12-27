@@ -28,7 +28,8 @@
     "docker:db": "docker compose up -d mysql",
     "docker:up": "xhost +local:docker && HOST_UID=$(id -u) docker compose up --build",
     "docker:up:bg": "xhost +local:docker && HOST_UID=$(id -u) docker compose up -d --build",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "deploy:local": "npm run build:appimage && node scripts/deploy-local.mjs"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
