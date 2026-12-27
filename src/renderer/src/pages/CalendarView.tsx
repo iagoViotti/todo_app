@@ -1,5 +1,5 @@
 import { type ReactElement, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { AgendaTaskItemDTO, CategoryDTO, DbConnectionState } from '@shared/dtos'
 import { DayInspectorPanel } from '@renderer/components/calendar/DayInspectorPanel'
 import { MonthGrid } from '@renderer/components/calendar/MonthGrid'
@@ -7,6 +7,7 @@ import { WeekTimeline } from '@renderer/components/calendar/WeekTimeline'
 import { useCalendarRange } from '@renderer/hooks/useCalendarRange'
 import { formatMonthHeader, formatWeekRangeHeader } from '@renderer/utils/dateUtils'
 import styles from './CalendarView.module.css'
+import { CategoryIcon, getContrastTextColor } from '@renderer/components/categories/CategoryIcon'
 
 interface CalendarViewProps {
   dbState: DbConnectionState
@@ -116,29 +117,35 @@ export function CalendarView({
         </div>
       </header>
 
-      <div className={styles.filterBar} role="group" aria-label="Filtrar calendário por categoria">
+      <div className={styles.filterBar} role="group" aria-label="Filtrar por categoria">
         <button
           type="button"
-          className={`${styles.filterChip} ${!selectedCategoryId ? styles.filterChipActive : ''}`}
+          className={`${styles.filterChip} ${!selectedCategoryId ? styles.filterChipAllActive : ''
+            }`}
           onClick={() => setSelectedCategoryId(undefined)}
         >
+          {!selectedCategoryId && <Check size={14} strokeWidth={2.5} />}
           Todas
         </button>
 
-        {categories.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            className={`${styles.filterChip} ${selectedCategoryId === cat.id ? styles.filterChipActive : ''
-              }`}
-            onClick={() =>
-              setSelectedCategoryId((prev) => (prev === cat.id ? undefined : cat.id))
-            }
-          >
-            <span className={styles.filterDot} style={{ backgroundColor: cat.colorHex }} />
-            {cat.name}
-          </button>
-        ))}
+        {categories.map((cat) => {
+          const isSelected = selectedCategoryId === cat.id
+          const textColor = getContrastTextColor(cat.colorHex)
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              className={`${styles.filterChip} ${isSelected ? styles.filterChipCatActive : ''}`}
+              style={{ backgroundColor: cat.colorHex, color: textColor }}
+              onClick={() =>
+                setSelectedCategoryId((prev) => (prev === cat.id ? undefined : cat.id))
+              }
+            >
+              <CategoryIcon name={cat.icon} size={14} color={textColor} />
+              {cat.name}
+            </button>
+          )
+        })}
       </div>
 
       {error && (

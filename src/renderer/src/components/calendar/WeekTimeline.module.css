@@ -1,6 +1,7 @@
 .wrapper {
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   background-color: var(--bg-surface);
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -64,7 +65,7 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
 }
 
 .dayNumberToday {
@@ -79,7 +80,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   color: var(--text-muted);
 }
 
@@ -115,9 +116,8 @@
 
 .windowBlock {
   padding: 7px 8px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -157,8 +157,8 @@
 .flexItem {
   padding: 5px 7px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-canvas);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
   display: flex;
   flex-direction: column;
   gap: 2px;

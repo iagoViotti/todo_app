@@ -65,7 +65,10 @@ export function Sidebar({
             onClick={() => onSelectView('today')}
           >
             <span className={styles.navItemContent}>
-              <CheckSquare size={16} />
+              <CheckSquare
+                size={16}
+                className={activeView === 'today' ? styles.navIconActive : undefined}
+              />
               Hoje
             </span>
           </button>
@@ -76,18 +79,25 @@ export function Sidebar({
             onClick={() => onSelectView('calendar')}
           >
             <span className={styles.navItemContent}>
-              <CalendarDays size={16} />
+              <CalendarDays
+                size={16}
+                className={activeView === 'calendar' ? styles.navIconActive : undefined}
+              />
               Calendário
             </span>
           </button>
 
           <button
             type="button"
-            className={`${styles.navItem} ${activeView === 'categories' ? styles.navItemActive : ''}`}
+            className={`${styles.navItem} ${activeView === 'categories' ? styles.navItemActive : ''
+              }`}
             onClick={() => onSelectView('categories')}
           >
             <span className={styles.navItemContent}>
-              <Tags size={16} />
+              <Tags
+                size={16}
+                className={activeView === 'categories' ? styles.navIconActive : undefined}
+              />
               Categorias
             </span>
             <span className={styles.navCount}>{categoriesCount}</span>
@@ -98,10 +108,16 @@ export function Sidebar({
       <div className={styles.footer}>
         <button type="button" className={styles.controlRow} onClick={onToggleTheme}>
           <span className={styles.controlLabel}>
-            {theme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}
+            {theme === 'dark' ? (
+              <Moon size={14} className={styles.themeIcon} />
+            ) : (
+              <Sun size={14} className={styles.themeIcon} />
+            )}
             Tema
           </span>
-          <span className={styles.pill}>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+          <span className={`${styles.pill} ${styles.pillTheme}`}>
+            {theme === 'dark' ? 'Escuro' : 'Claro'}
+          </span>
         </button>
 
         <button
@@ -114,7 +130,9 @@ export function Sidebar({
             <Power size={14} />
             Autostart Ubuntu
           </span>
-          <span className={`${styles.pill} ${systemStatus.autostartEnabled ? styles.pillActive : ''}`}>
+          <span
+            className={`${styles.pill} ${systemStatus.autostartEnabled ? styles.pillActive : ''}`}
+          >
             {systemStatus.autostartEnabled ? 'ON' : 'OFF'}
           </span>
         </button>
@@ -124,7 +142,9 @@ export function Sidebar({
             <span className={`${styles.dot} ${dbDotClass}`} />
             SQLite Local
           </span>
-          <span>{systemStatus.dbState}</span>
+          <span className={systemStatus.dbState === 'online' ? styles.dbStateOnline : undefined}>
+            {systemStatus.dbState}
+          </span>
         </div>
       </div>
     </aside>

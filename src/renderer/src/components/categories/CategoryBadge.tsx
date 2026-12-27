@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { CategoryIcon } from './CategoryIcon'
+import { CategoryIcon, getContrastTextColor } from './CategoryIcon'
 import styles from './CategoryBadge.module.css'
 
 interface CategoryBadgeProps {
@@ -15,12 +15,14 @@ export function CategoryBadge({
   icon,
   compact = false
 }: CategoryBadgeProps): ReactElement {
+  const textColor = getContrastTextColor(colorHex)
+
   return (
     <span
       className={`${styles.badge} ${compact ? styles.compact : ''}`}
-      style={{ borderLeft: `3px solid ${colorHex}` }}
+      style={{ backgroundColor: colorHex, color: textColor }}
     >
-      <CategoryIcon name={icon} size={compact ? 11 : 13} color={colorHex} />
+      <CategoryIcon name={icon} size={compact ? 12 : 13} color={textColor} />
       <span className={styles.label}>{name}</span>
     </span>
   )

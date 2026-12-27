@@ -1,66 +1,82 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  max-width: 960px;
+  gap: 20px;
+  width: 100%;
+  /* max-width: 1120px; */
+  /* margin: 0 auto; */
 }
 
 .header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
 }
 
 .title {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 .headerRight {
   display: flex;
   align-items: center;
-  gap: 12px;
 }
 
 .progressBox {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-  min-width: 140px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
 }
 
 .progressLabel {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .progressTrack {
-  width: 100%;
-  height: 5px;
-  background-color: var(--bg-hover);
-  border-radius: var(--radius-xs);
+  width: 76px;
+  height: 7px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-pill);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .progressFill {
   height: 100%;
-  background-color: var(--accent-primary);
-  transition: width var(--transition-fast);
+  background-color: var(--status-online);
+  border-radius: var(--radius-pill);
+  transition: width var(--transition-surface);
 }
 
 .filterBar {
@@ -74,40 +90,39 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-surface);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-color: var(--bg-subtle);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: transform var(--transition-fast), filter var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .filterChip:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
+  transform: translateY(-1px);
+  filter: brightness(0.97);
 }
 
-.filterChipActive {
-  border-color: var(--border-contrast);
+.filterChipAllActive {
   background-color: var(--accent-primary);
   color: var(--text-inverse);
-  font-weight: 600;
 }
 
-.filterDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
+.filterChipCatActive {
+  border-color: var(--border-contrast);
+  box-shadow: var(--shadow-sm);
 }
 
 .errorBox {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--status-danger);
-  border-radius: var(--radius-xs);
   background-color: var(--status-danger-bg);
   font-size: 13px;
 }
@@ -116,9 +131,9 @@
   font-family: var(--font-mono);
   font-size: 11px;
   text-transform: uppercase;
-  padding: 3px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xs);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
 }
 
 .sections {
@@ -130,7 +145,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sectionHeader {
@@ -149,7 +164,7 @@
 .sectionTitle {
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-secondary);
@@ -162,17 +177,20 @@
 .sectionCount {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 1px 6px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  color: var(--text-muted);
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 
 .conflictNotice {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--status-warning-bg);
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--status-warning);
@@ -181,24 +199,24 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 .emptyState {
-  padding: 40px 24px;
+  padding: 44px 24px;
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-xl);
   background-color: var(--bg-surface);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .emptyTitle {
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 18px;
 }
 
 .emptySubtitle {
@@ -211,12 +229,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
-  padding: 8px 14px;
-  background-color: var(--accent-primary);
-  color: var(--text-inverse);
-  border: 1px solid var(--border-contrast);
-  border-radius: var(--radius-xs);
+  margin-top: 6px;
+  padding: 10px 18px;
+  background-color: var(--cat-pessoal);
+  color: var(--on-cat-pessoal);
+  border-radius: var(--radius-pill);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
